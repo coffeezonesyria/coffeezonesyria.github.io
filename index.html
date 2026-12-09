@@ -358,13 +358,8 @@ var b=document.createElement("span");b.className="gbdg";b.textContent="+5";b.set
   <div class="r1">
     <img class="lg2" src="logo.png" alt="Coffee Zone">
     <div class="tx"><span data-ar="لتجربة أسرع ثبّت التطبيق على جهازك" data-en="For a faster experience, install the app on your phone">لتجربة أسرع ثبّت التطبيق على جهازك</span></div>
-    <button class="go" id="pwaGo" type="button"><span data-ar="اضغط هنا" data-en="Tap here">اضغط هنا</span></button>
+    <button class="go" id="pwaGo" type="button"><span data-ar="تثبيت" data-en="Install">تثبيت</span></button>
     <button class="x" id="pwaX" type="button" aria-label="close">&#10005;</button>
-  </div>
-  <div class="r2">
-    
-    <button class="pri" id="pwaAndroid" type="button"><span data-ar="تثبيت على أندرويد" data-en="Install on Android">تثبيت على أندرويد</span></button>
-    
   </div>
   <div class="pwasteps" id="pwaSteps"></div>
 </div>
@@ -381,7 +376,7 @@ var b=document.createElement("span");b.className="gbdg";b.textContent="+5";b.set
     window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
     var steps=document.getElementById('pwaSteps');
     function showSteps(kind){
-      steps.innerHTML='<b>أندرويد:</b> من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+      steps.innerHTML='لتثبيت التطبيق: من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
       steps.classList.add('on');
       sizeBar();
     }
@@ -397,10 +392,6 @@ var b=document.createElement("span");b.className="gbdg";b.textContent="+5";b.set
     bar.classList.add('on'); sizeBar();
     document.getElementById('pwaX').addEventListener('click',function(){ hideBar(); localStorage.setItem('czPwaHide','1'); });
     document.getElementById('pwaGo').addEventListener('click',function(){
-      if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){deferred=null;}); }
-      else { showSteps('android'); }
-    });
-    document.getElementById('pwaAndroid').addEventListener('click',function(){
       if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){deferred=null;}); }
       else { showSteps('android'); }
     });
