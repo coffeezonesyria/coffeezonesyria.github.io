@@ -357,14 +357,14 @@ var b=document.createElement("span");b.className="gbdg";b.textContent="+5";b.set
 <div class="pwabar" id="pwaBar" role="region" aria-label="install">
   <div class="r1">
     <img class="lg2" src="logo.png" alt="Coffee Zone">
-    <div class="tx"><span data-ar="ثبّت التطبيق على جهازك لتطلع أسرع" data-en="Install the app on your phone for a faster visit">ثبّت التطبيق على جهازك لتطلع أسرع</span></div>
+    <div class="tx"><span data-ar="لتجربة أسرع ثبّت التطبيق على جهازك" data-en="For a faster experience, install the app on your phone">لتجربة أسرع ثبّت التطبيق على جهازك</span></div>
     <button class="go" id="pwaGo" type="button"><span data-ar="اضغط هنا" data-en="Tap here">اضغط هنا</span></button>
     <button class="x" id="pwaX" type="button" aria-label="close">&#10005;</button>
   </div>
   <div class="r2">
-    <span class="lb"><span data-ar="اختر جهازك:" data-en="Choose your phone:">اختر جهازك:</span></span>
+    
     <button class="pri" id="pwaAndroid" type="button"><span data-ar="تثبيت على أندرويد" data-en="Install on Android">تثبيت على أندرويد</span></button>
-    <button id="pwaIos" type="button"><span data-ar="طريقة الآيفون" data-en="iPhone steps">طريقة الآيفون</span></button>
+    
   </div>
   <div class="pwasteps" id="pwaSteps"></div>
 </div>
@@ -381,9 +381,7 @@ var b=document.createElement("span");b.className="gbdg";b.textContent="+5";b.set
     window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
     var steps=document.getElementById('pwaSteps');
     function showSteps(kind){
-      var ios='<b>آيفون (سفاري):</b> ١) اضغط زر المشاركة في أسفل الشاشة. ٢) اختر «إضافة إلى الشاشة الرئيسية». ٣) اضغط «إضافة».';
-      var and='<b>أندرويد:</b> من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
-      steps.innerHTML = kind==='ios' ? ios : and;
+      steps.innerHTML='<b>أندرويد:</b> من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
       steps.classList.add('on');
       sizeBar();
     }
@@ -400,13 +398,12 @@ var b=document.createElement("span");b.className="gbdg";b.textContent="+5";b.set
     document.getElementById('pwaX').addEventListener('click',function(){ hideBar(); localStorage.setItem('czPwaHide','1'); });
     document.getElementById('pwaGo').addEventListener('click',function(){
       if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){deferred=null;}); }
-      else { showSteps(/iphone|ipad|ipod/i.test(navigator.userAgent)?'ios':'android'); }
+      else { showSteps('android'); }
     });
     document.getElementById('pwaAndroid').addEventListener('click',function(){
       if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){deferred=null;}); }
       else { showSteps('android'); }
     });
-    document.getElementById('pwaIos').addEventListener('click',function(){ showSteps('ios'); });
     window.addEventListener('appinstalled',function(){ hideBar(); localStorage.setItem('czPwaHide','1'); });
     window.addEventListener('resize',sizeBar);
     if('serviceWorker' in navigator && location.protocol==='https:'){
