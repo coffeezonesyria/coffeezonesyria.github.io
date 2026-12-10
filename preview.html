@@ -324,7 +324,7 @@ var sl=[],dt=[],si=0,tm,hx=null,hr=document.getElementById("top");
 function gs(n){if(!sl.length||!dt.length)return;sl[si].classList.remove("on");dt[si].classList.remove("on");si=(n+sl.length)%sl.length;sl[si].classList.add("on");dt[si].classList.add("on")}
 function rs(){clearInterval(tm);tm=setInterval(function(){gs(si+1)},6500)}
 function czSlideInit(){clearInterval(tm);
-sl=[].slice.call(document.querySelectorAll(".sl"));dt=[].slice.call(document.querySelectorAll("#hdots i"));
+var db=document.getElementById("hdots");sl=[].slice.call(document.querySelectorAll(".sl"));if(db){while(db.children.length>sl.length)db.removeChild(db.lastChild);while(db.children.length<sl.length)db.appendChild(document.createElement("i"))}dt=[].slice.call(document.querySelectorAll("#hdots i"));
 sl.forEach(function(x){x.classList.remove("on")});dt.forEach(function(x){x.classList.remove("on")});
 if(!sl.length||!dt.length)return;
 if(!(si>=0&&si<sl.length))si=0;
