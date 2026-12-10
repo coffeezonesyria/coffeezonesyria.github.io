@@ -75,6 +75,11 @@ footer{text-align:center;padding:18px;color:#a8a2a8;font-size:12px}
   <section id="edit" style="display:none">
     <button class="btn ghost" id="back" style="margin:0 0 12px;width:auto;padding:8px 16px">رجوع</button>
     <h1 id="etitle"></h1>
+    <label for="name">الاسم</label>
+    <input id="name" type="text" maxlength="48" placeholder="اسم المنتج">
+    <label for="nameEn">الاسم بالإنجليزي</label>
+    <input id="nameEn" type="text" maxlength="48" dir="ltr" placeholder="English name (اختياري)">
+    <p class="small" style="margin:6px 0 0">حتى ٤٨ حرف، مشان يضل الاسم مرتب على البطاقة.</p>
     <label for="price">السعر</label>
     <input id="price" type="text" placeholder="مثال: 2800$ — أو اتركه فارغ">
     <p class="small" style="margin:6px 0 0">إذا تركته فارغ، السعر بينشال من البطاقة.</p>
@@ -166,6 +171,7 @@ footer{text-align:center;padding:18px;color:#a8a2a8;font-size:12px}
           title:(a.querySelector('h3')||{}).textContent||a.id,
           img:img?img.getAttribute('src'):'',
           desc:d?(d.getAttribute('data-ar')||d.textContent||''):'',
+          titleEn:(a.querySelector('h3')?(a.querySelector('h3').getAttribute('data-en')||''):''),
           price:p?p.textContent:''
         };
       });
@@ -192,15 +198,17 @@ footer{text-align:center;padding:18px;color:#a8a2a8;font-size:12px}
     var ul=$('items');ul.innerHTML='';
     var list=cards.filter(function(c){
       if(!q)return true;
-      var s=(c.title+' '+(catalog.items[c.id]||{}).ar||'').toLowerCase();
+      var s=((catalog.items[c.id]||{}).title||c.title)+' '+((catalog.items[c.id]||{}).ar||'');
+      s=s.toLowerCase();
       return s.indexOf(q.toLowerCase())>=0;
     });
     list.forEach(function(c){
       var v=current(c);
+      var shown=(catalog.items[c.id]&&catalog.items[c.id].title)||c.title;
       var li=document.createElement('li');
       var im=document.createElement('img');im.src=v.img;im.alt='';im.loading='lazy';
       var t=document.createElement('div');t.className='t';
-      var b=document.createElement('b');b.textContent=c.title;
+      var b=document.createElement('b');b.textContent=shown;
       var sp=document.createElement('span');sp.textContent=(v.price&&v.price.trim())?v.price:'بدون سعر';
       t.appendChild(b);t.appendChild(sp);
       var ch=document.createElement('div');ch.className='chev';ch.textContent='‹';
@@ -217,7 +225,10 @@ footer{text-align:center;padding:18px;color:#a8a2a8;font-size:12px}
   function openEditor(c){
     cur=c;newImg=null;
     var v=current(c);
+    var it=catalog.items[c.id]||{};
     $('etitle').textContent=c.title;
+    $('name').value=(it.title||c.title||'').slice(0,48);
+    $('nameEn').value=(it.titleEn||c.titleEn||'').slice(0,48);
     $('price').value=(v.price||'').trim();
     $('desc').value=v.desc||'';
     $('pv').src=v.img;
@@ -254,6 +265,8 @@ footer{text-align:center;padding:18px;color:#a8a2a8;font-size:12px}
     $('save').disabled=true;
     msg($('editMsg'),'عم نحفظ...',true);
     var price=$('price').value.trim(), desc=$('desc').value.trim();
+    var nm=$('name').value.trim().slice(0,48), nmEn=$('nameEn').value.trim().slice(0,48);
+    if(!nm){msg($('editMsg'),'الاسم ما بيقدر يكون فاضي.',false);$('save').disabled=false;return}
     var chain=Promise.resolve();
 
     if(newImg){
@@ -272,6 +285,8 @@ footer{text-align:center;padding:18px;color:#a8a2a8;font-size:12px}
         var sh=f?f.sha:null;
         var cat={v:1,updated:new Date().toISOString(),items:catalog.items||{}};
         var it=cat.items[cur.id]||{};
+        it.title=nm;
+        if(nmEn) it.titleEn=nmEn;
         it.price=price;
         it.ar=desc;
         if(imgPath) it.img=imgPath;
