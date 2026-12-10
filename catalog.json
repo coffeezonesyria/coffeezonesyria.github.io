@@ -1,6 +1,6 @@
 {
  "v": 2,
- "updated": "2026-12-10T09:57:11.141Z",
+ "updated": "2026-12-10T09:58:28.426Z",
  "items": {},
  "slides": [
   {
@@ -10,16 +10,5 @@
   }
  ],
  "slideImgs": {},
- "sections": [
-  {
-   "id": "s1796896340964",
-   "title": "ماكينات جديدة وصلت",
-   "titleEn": "New arrivals",
-   "items": [
-    "m2",
-    "m3"
-   ],
-   "before": "machines"
-  }
- ]
+ "sections": []
 }
