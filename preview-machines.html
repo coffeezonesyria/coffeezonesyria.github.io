@@ -271,8 +271,9 @@ video.czsv{height:min(82vh,760px);width:auto;max-width:100%}}
 /* ---- category page ---- */
 .pgmain .sec{padding:26px 0 30px}
 .pgmain .sec.alt{background:#faf8f4}
-.pgmain .seccov.tall{height:min(56vh,480px)}
-.pgmain .seccov{cursor:default}
+.pgmain .seccov{max-width:none!important;width:100%!important;height:auto!important;aspect-ratio:2/1!important;margin:0 0 18px!important;cursor:default}
+.pgmain .seccov>img{width:100%;height:100%;object-fit:cover;object-position:center}
+@media(max-width:560px){.pgmain .seccov{aspect-ratio:16/10!important}}
 .sh3{font-size:clamp(22px,3.2vw,30px);margin:30px 0 14px}
 .pgmain{padding-top:var(--hdoff,96px)}
 .pgback{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #e8e2d8;border-radius:999px;padding:9px 16px;font-weight:700;color:#1c1c1c;text-decoration:none;font-size:15px;line-height:1}
