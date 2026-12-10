@@ -241,8 +241,8 @@ footer{text-align:center;padding:18px;color:#a8a2a8;font-size:12px}
       baseSlides=[].slice.call(doc.querySelectorAll('.hero .sl')).map(function(s,i){
         var st=s.getAttribute('style')||'';
         var m=/url\(["\']?([^"\')]+)/.exec(st);
-        var cp=s.querySelector('.sli p');
-        return {i:i,img:m?m[1]:'',cap:cp?cp.textContent:''};
+        var cp=s.querySelector('.sli p'), pim=s.querySelector('img.slp');
+        return {i:i,img:(pim?pim.getAttribute('src'):(m?m[1]:'')),cap:cp?cp.textContent:''};
       });
     });
   }

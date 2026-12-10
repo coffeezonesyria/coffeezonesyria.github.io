@@ -457,7 +457,7 @@ function applySlides(cat){
   var slides=[].slice.call(document.querySelectorAll('.hero .sl'));
   var imgs=cat.slideImgs||{};
   Object.keys(imgs).forEach(function(k){
-    try{var i=+k,sl=slides[i];if(sl&&imgs[k])sl.style.backgroundImage='url("'+imgs[k]+'")';}catch(e){}
+    try{var i=+k,sl=slides[i];if(!sl||!imgs[k])return;var pim=sl.querySelector('img.slp');if(pim){pim.setAttribute('src',imgs[k]);pim.removeAttribute('srcset')}else{sl.style.backgroundImage='url("'+imgs[k]+'")'}}catch(e){}
   });
   var add=(cat.slides||[]);
   if(!add.length)return;
