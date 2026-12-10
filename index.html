@@ -395,4 +395,33 @@ var b=document.createElement("span");b.className="gbdg";b.textContent="+5";b.set
   }catch(e){}
 })();
 </script>
-<script>function ovOffer(){var o=document.getElementById("lb"),m=document.getElementById("lbi"),c=document.getElementById("lbc");if(!o||!m)return;m.src="offer-hafez-1.webp";c.textContent="";o.style.display="flex";["lbn","lbp","lbc"].forEach(function(k){var e=document.getElementById(k);if(e)e.style.visibility="hidden"})}</script></body></html>
+<script>function ovOffer(){var o=document.getElementById("lb"),m=document.getElementById("lbi"),c=document.getElementById("lbc");if(!o||!m)return;m.src="offer-hafez-1.webp";c.textContent="";o.style.display="flex";["lbn","lbp","lbc"].forEach(function(k){var e=document.getElementById(k);if(e)e.style.visibility="hidden"})}</script><script>/*czCatApply*/ (function(){
+try{
+function apply(cat){
+  if(!cat||!cat.items)return;
+  Object.keys(cat.items).forEach(function(id){
+    var el=document.getElementById(id); if(!el)return;
+    var it=cat.items[id]||{};
+    if(it.img){var im=el.querySelector('.ph img'); if(im){im.setAttribute('src',it.img); im.removeAttribute('srcset');}}
+    var d=el.querySelector('.desc');
+    if(d){
+      if(typeof it.ar==='string'&&it.ar!==''){d.setAttribute('data-ar',it.ar);}
+      if(typeof it.en==='string'&&it.en!==''){d.setAttribute('data-en',it.en);}
+      var en=document.documentElement.lang==='en';
+      var t=d.getAttribute(en?'data-en':'data-ar');
+      if(t)d.textContent=t;
+    }
+    if(typeof it.price==='string'){
+      var cb=el.querySelector('.cb'); if(!cb)return;
+      var p=cb.querySelector('.price');
+      if(it.price.trim()===''){ if(p&&p.parentNode)p.parentNode.removeChild(p); }
+      else{
+        if(!p){p=document.createElement('div');p.className='price';var m=cb.querySelector('.more');if(m&&m.parentNode)cb.insertBefore(p,m);else cb.appendChild(p);}
+        p.textContent=it.price;
+      }
+    }
+  });
+}
+fetch('catalog.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(c){try{apply(c)}catch(e){}}).catch(function(){});
+}catch(e){}
+})();</script></body></html>

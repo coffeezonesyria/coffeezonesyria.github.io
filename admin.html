@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة كوفي زون</title>
+<style>
+:root{--cream:#faf8f4;--red:#e40728;--ink:#1c1c1c;--line:#e6e1d8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.6}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 14px}
+header b{font-size:17px;font-weight:700}
+header .sp{flex:1}
+header button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px}
+main{padding:16px 14px 40px;max-width:680px;margin:0 auto}
+h1{font-size:19px;margin:6px 0 4px}
+p.hint{color:#6b6b6b;font-size:14px;margin:0 0 18px}
+label{display:block;font-size:14px;font-weight:700;margin:16px 0 6px}
+input[type=text],input[type=password],textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink)}
+textarea{min-height:96px;resize:vertical;line-height:1.7}
+input:focus,textarea:focus{outline:2px solid rgba(228,7,40,.25);border-color:var(--red)}
+.btn{display:block;width:100%;margin-top:18px;padding:14px;border:0;border-radius:14px;background:var(--red);color:#fff;font:inherit;font-weight:700;font-size:17px}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:14px;display:none}
+.msg.ok{display:block;background:#eaf7ec;color:#1b6b2c}
+.msg.err{display:block;background:#fdecec;color:#a01020}
+.search{position:relative;margin:0 0 12px}
+.search input{padding-right:38px}
+ul.list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+ul.list li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+ul.list li:last-child{border-bottom:0}
+ul.list li:active{background:#f6f2ea}
+ul.list img{width:46px;height:46px;object-fit:cover;border-radius:9px;background:#111;flex:none}
+ul.list .t{flex:1;min-width:0}
+ul.list .t b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ul.list .t span{font-size:13px;color:#8a8a8a}
+ul.list .chev{color:#c4bfb6;font-size:20px;flex:none}
+.pv{width:100%;height:180px;object-fit:contain;background:#111;border-radius:12px;display:block}
+.row{display:flex;gap:10px;align-items:center}
+.small{font-size:13px;color:#7a7a7a}
+footer{text-align:center;padding:18px;color:#a8a2a8;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+  <b>كوفي زون</b>
+  <span class="sp"></span>
+  <button id="out" style="display:none">تسجيل خروج</button>
+</header>
+
+<main>
+  <!-- gate -->
+  <section id="gate">
+    <h1>دخول الإدارة</h1>
+    <p class="hint">الصق المفتاح مرة واحدة بس. بينحفظ على جهازك، وما بيطلع منّو شي على الموقع.</p>
+    <label for="tok">المفتاح</label>
+    <input id="tok" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+    <button class="btn" id="saveTok">دخول</button>
+    <div class="msg" id="gateMsg"></div>
+  </section>
+
+  <!-- list -->
+  <section id="list" style="display:none">
+    <h1>المنتجات</h1>
+    <p class="hint">اضغط على أي منتج لتعديل السعر أو الصورة أو النص.</p>
+    <div class="search"><input id="q" type="text" placeholder="دوّر على منتج..."></div>
+    <ul class="list" id="items"></ul>
+  </section>
+
+  <!-- editor -->
+  <section id="edit" style="display:none">
+    <button class="btn ghost" id="back" style="margin:0 0 12px;width:auto;padding:8px 16px">رجوع</button>
+    <h1 id="etitle"></h1>
+    <label for="price">السعر</label>
+    <input id="price" type="text" placeholder="مثال: 2800$ — أو اتركه فارغ">
+    <p class="small" style="margin:6px 0 0">إذا تركته فارغ، السعر بينشال من البطاقة.</p>
+    <label for="desc">النص</label>
+    <textarea id="desc" placeholder="وصف المنتج"></textarea>
+    <label>الصورة</label>
+    <img id="pv" class="pv" alt="">
+    <label for="ph" class="btn ghost" style="text-align:center;margin-top:10px">اختر صورة من جهازك</label>
+    <input id="ph" type="file" accept="image/*" style="display:none">
+    <button class="btn" id="save">حفظ</button>
+    <div class="msg" id="editMsg"></div>
+  </section>
+</main>
+
+<footer>لوحة خاصة بإدارة كوفي زون</footer>
+
+<script>
+(function(){
+  var OWNER='coffeezonesyria', REPO='coffeezonesyria.github.io', BR='main';
+  var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/';
+  var KEY='czOwnerToken';
+  var token='', cards=[], catalog={v:1,updated:'',items:{}}, cur=null, newImg=null, sha=null;
+
+  function $(id){return document.getElementById(id)}
+  function show(sec){['gate','list','edit'].forEach(function(s){$(s).style.display=(s===sec?'block':'none')});$('out').style.display=(sec==='gate'?'none':'inline-block')}
+  function msg(el,text,ok){el.className='msg '+(ok?'ok':'err');el.textContent=text}
+  function b64(str){var bytes=new TextEncoder().encode(str),bin='';for(var i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);return btoa(bin)}
+  function unb64(b){var bin=atob(b.replace(/\n/g,'')),bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder().decode(bytes)}
+
+  function api(path,opt){
+    opt=opt||{};
+    opt.headers=Object.assign({'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'},opt.headers||{});
+    return fetch(API+path,opt);
+  }
+
+  function getFile(path){
+    return api(path+'?ref='+BR+'&t='+Date.now()).then(function(r){
+      if(r.status===404) return null;
+      if(!r.ok) throw new Error('read '+r.status);
+      return r.json();
+    });
+  }
+
+  function putFile(path,base64,message,fileSha){
+    var body={message:message,content:base64,branch:BR};
+    if(fileSha) body.sha=fileSha;
+    return api(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  }
+
+  // ---- gate
+  $('saveTok').onclick=function(){
+    var v=$('tok').value.trim();
+    if(!v){msg($('gateMsg'),'الصق المفتاح أولاً',false);return}
+    $('saveTok').disabled=true;
+    fetch('https://api.github.com/repos/'+OWNER+'/'+REPO,{headers:{'Authorization':'Bearer '+v,'Accept':'application/vnd.github+json'}})
+      .then(function(r){
+        if(r.status===401){throw new Error('المفتاح غير صحيح. جرّب تلصقه مرة تانية.')}
+        if(r.status===404){throw new Error('المفتاح ما بيوصل لهذا المستودع. تأكد إنه محصور بمستودع coffeezonesyria.github.io وبصلاحية Contents: Read and write.')}
+        if(!r.ok){throw new Error('ما قدرنا نتصل بجيت هاب ('+r.status+')')}
+        return r.json();
+      })
+      .then(function(){token=v;try{localStorage.setItem(KEY,v)}catch(e){};return boot()})
+      .catch(function(e){msg($('gateMsg'),e.message||'صار خطأ',false)})
+      .finally(function(){$('saveTok').disabled=false});
+  };
+
+  $('out').onclick=function(){
+    try{localStorage.removeItem(KEY)}catch(e){}
+    token='';$('tok').value='';$('gateMsg').className='msg';show('gate');
+  };
+
+  // ---- data
+  function loadCatalog(){
+    return getFile('catalog.json').then(function(f){
+      if(!f){catalog={v:1,updated:'',items:{}};sha=null;return}
+      sha=f.sha;
+      try{catalog=JSON.parse(unb64(f.content))}catch(e){catalog={v:1,updated:'',items:{}}}
+      if(!catalog.items) catalog.items={};
+    });
+  }
+
+  function loadCards(){
+    return fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){
+      var doc=new DOMParser().parseFromString(h,'text/html');
+      cards=[].slice.call(doc.querySelectorAll('article.card[id]')).map(function(a){
+        var img=a.querySelector('.ph img'), d=a.querySelector('.desc'), p=a.querySelector('.price');
+        return {
+          id:a.id,
+          title:(a.querySelector('h3')||{}).textContent||a.id,
+          img:img?img.getAttribute('src'):'',
+          desc:d?(d.getAttribute('data-ar')||d.textContent||''):'',
+          price:p?p.textContent:''
+        };
+      });
+    });
+  }
+
+  function boot(){
+    return Promise.all([loadCatalog(),loadCards()]).then(function(){
+      renderList('');
+      show('list');
+    }).catch(function(e){
+      msg($('gateMsg'),'ما قدرنا نقرأ الملفات من المستودع. تأكد من صلاحية المفتاح (Contents: Read and write).',false);
+      show('gate');
+    });
+  }
+
+  // ---- list
+  function current(c){
+    var it=catalog.items[c.id]||{};
+    return {price:(typeof it.price==='string'?it.price:c.price), desc:(it.ar||c.desc), img:(it.img||c.img)};
+  }
+
+  function renderList(q){
+    var ul=$('items');ul.innerHTML='';
+    var list=cards.filter(function(c){
+      if(!q)return true;
+      var s=(c.title+' '+(catalog.items[c.id]||{}).ar||'').toLowerCase();
+      return s.indexOf(q.toLowerCase())>=0;
+    });
+    list.forEach(function(c){
+      var v=current(c);
+      var li=document.createElement('li');
+      var im=document.createElement('img');im.src=v.img;im.alt='';im.loading='lazy';
+      var t=document.createElement('div');t.className='t';
+      var b=document.createElement('b');b.textContent=c.title;
+      var sp=document.createElement('span');sp.textContent=(v.price&&v.price.trim())?v.price:'بدون سعر';
+      t.appendChild(b);t.appendChild(sp);
+      var ch=document.createElement('div');ch.className='chev';ch.textContent='‹';
+      li.appendChild(im);li.appendChild(t);li.appendChild(ch);
+      li.onclick=function(){openEditor(c)};
+      ul.appendChild(li);
+    });
+    if(!list.length){var li=document.createElement('li');li.textContent='ما في نتائج';li.style.color='#999';ul.appendChild(li)}
+  }
+
+  $('q').oninput=function(){renderList(this.value.trim())};
+
+  // ---- editor
+  function openEditor(c){
+    cur=c;newImg=null;
+    var v=current(c);
+    $('etitle').textContent=c.title;
+    $('price').value=(v.price||'').trim();
+    $('desc').value=v.desc||'';
+    $('pv').src=v.img;
+    $('ph').value='';
+    $('editMsg').className='msg';
+    $('save').disabled=false;
+    show('edit');
+  }
+
+  $('back').onclick=function(){show('list')};
+
+  $('ph').onchange=function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      var im=new Image();
+      im.onload=function(){
+        var max=1200,w=im.width,h=im.height;
+        if(w>max||h>max){var k=Math.min(max/w,max/h);w=Math.round(w*k);h=Math.round(h*k)}
+        var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+        cv.getContext('2d').drawImage(im,0,0,w,h);
+        var url=cv.toDataURL('image/webp',0.86);
+        if(url.indexOf('data:image/webp')!==0){url=cv.toDataURL('image/jpeg',0.86)}
+        newImg=url;$('pv').src=url;
+      };
+      im.onerror=function(){msg($('editMsg'),'ما قدرنا نقرأ الصورة',false)};
+      im.src=rd.result;
+    };
+    rd.readAsDataURL(f);
+  };
+
+  $('save').onclick=function(){
+    if(!cur)return;
+    $('save').disabled=true;
+    msg($('editMsg'),'عم نحفظ...',true);
+    var price=$('price').value.trim(), desc=$('desc').value.trim();
+    var chain=Promise.resolve();
+
+    if(newImg){
+      var comma=newImg.indexOf(',');
+      var base64=newImg.slice(comma+1);
+      var ext=(newImg.indexOf('image/webp')>0?'webp':'jpg');
+      var name='uploads/'+cur.id+'-'+Date.now()+'.'+ext;
+      chain=putFile(name,base64,'صورة جديدة: '+cur.title).then(function(r){
+        if(!r.ok) throw new Error('photo '+r.status);
+        return name;
+      });
+    }
+
+    chain.then(function(imgPath){
+      return getFile('catalog.json').then(function(f){
+        var sh=f?f.sha:null;
+        var cat={v:1,updated:new Date().toISOString(),items:catalog.items||{}};
+        var it=cat.items[cur.id]||{};
+        it.price=price;
+        it.ar=desc;
+        if(imgPath) it.img=imgPath;
+        cat.items[cur.id]=it;
+        catalog=cat;
+        return putFile('catalog.json',b64(JSON.stringify(cat,null,1)),'تحديث الكتالوج: '+cur.title,sh)
+          .then(function(r){
+            if(!r.ok) throw new Error('save '+r.status);
+            return r.json();
+          })
+          .then(function(j){
+            if(j&&j.content&&j.content.sha){sha=j.content.sha;}
+            newImg=null;
+          });
+      });
+    }).then(function(){
+      msg($('editMsg'),'تم الحفظ. الموقع بيتحدّث خلال دقيقة تقريباً.',true);
+      renderList($('q').value.trim());
+    }).catch(function(e){
+      var t='ما زبط الحفظ. ';
+      if(String(e.message).indexOf('401')>0) t+='المفتاح ما عندو صلاحية الكتابة (Contents: Read and write).';
+      else if(String(e.message).indexOf('404')>0) t+='ما لقينا المستودع أو الملف.';
+      else t+='جرّب مرة تانية.';
+      msg($('editMsg'),t,false);
+    }).finally(function(){$('save').disabled=false});
+  };
+
+  // ---- start
+  try{token=localStorage.getItem(KEY)||''}catch(e){token=''}
+  if(token){boot()}else{show('gate')}
+})();
+</script>
+</body>
+</html>
