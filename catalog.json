@@ -1,8 +1,14 @@
 {
  "v": 2,
- "updated": "2026-12-10T09:52:20.963Z",
+ "updated": "2026-12-10T09:55:42.056Z",
  "items": {},
- "slides": [],
+ "slides": [
+  {
+   "id": "s1796896542056",
+   "img": "uploads/slidenew-1796896540452.webp",
+   "cap": "عرض تجريبي"
+  }
+ ],
  "slideImgs": {},
  "sections": [
   {
