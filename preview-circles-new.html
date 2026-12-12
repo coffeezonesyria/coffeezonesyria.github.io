@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%s</title>
+<style>
+:root{--red:#e40728;--ink:#1c1c1c;--cream:#faf8f4;--sand:#f1ece3}
+*{box-sizing:border-box}
+body{margin:0;background:#faf8f4;color:#1c1c1c;font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.7}
+.demo{padding:26px 0 40px}
+.demo h4{margin:0 0 14px;text-align:center;font-size:13px;letter-spacing:.08em;color:#8a7f72;font-weight:700}
+/* ===== current block, copied verbatim from index.html ===== */
+.cats4{background:#faf8f4;padding:30px 0 6px}
+.c4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+.c4i{display:flex;flex-direction:column;align-items:center;gap:9px;text-decoration:none;color:#1c1c1c;font-weight:700;font-size:14.5px;line-height:1.3}
+.c4c{width:clamp(66px,15.5vw,110px);height:clamp(66px,15.5vw,110px);border-radius:50%;background:#fff;border:1px solid #e8e2d8;box-shadow:0 4px 14px rgba(80,50,20,.10);display:flex;align-items:center;justify-content:center;color:#e40728;transition:.2s}
+.c4c svg{width:64%;height:64%;display:block}
+.c4i:hover .c4c,.c4i:focus-visible .c4c{transform:translateY(-2px);box-shadow:0 8px 20px rgba(80,50,20,.16)}
+.c4l{display:block;max-width:130px}
+@media(max-width:430px){.c4{gap:6px}.c4i{font-size:11px;gap:6px}.c4l{max-width:82px}.c4c{width:64px;height:64px}}
+.w{max-width:1180px;margin:0 auto;padding:0 22px}
+
+/* ===== refined block ===== */
+.czc{background:transparent;padding:8px 0 6px}
+.czc .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:560px;margin:0 auto;padding:0 10px}
+.czc a{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;text-decoration:none;color:#1c1c1c;min-height:112px;padding:8px 2px 6px;border-radius:18px;-webkit-tap-highlight-color:transparent}
+.czc .cir{width:72px;height:72px;border-radius:50%;background:#fff;border:1px solid #e6e0d6;box-shadow:0 1px 3px rgba(80,50,20,.06),0 0 0 5px #faf8f4;display:grid;place-items:center;color:#e40728;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.czc svg{width:46%;height:46%;display:block;stroke-width:2}
+.czc .lb{display:flex;align-items:flex-start;justify-content:center;text-align:center;font-size:12.5px;line-height:1.35;font-weight:700;min-height:2.7em;max-width:86px}
+.czc a:hover .cir,.czc a:focus-visible .cir{transform:translateY(-2px);border-color:#e40728;box-shadow:0 6px 16px rgba(80,50,20,.14),0 0 0 5px #faf8f4}
+.czc a:focus-visible{outline:2px solid #e40728;outline-offset:3px}
+@media(min-width:760px){
+ .czc .row{gap:26px;max-width:660px}
+ .czc .cir{width:104px;height:104px}
+ .czc .lb{font-size:14.5px;min-height:0;max-width:130px}
+ .czc a{min-height:0;gap:12px;padding:10px 4px}
+}
+@media(prefers-reduced-motion:reduce){.czc .cir{transition:none}}
+</style>
+</head><body>
+<div class="demo"><h4>المقترح</h4>
+<section class="czc"><div class="row">
+<a href="cafe.html"><span class="cir"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="32" width="34" height="8" rx="2.5"/><path d="M12 32V16a3.5 3.5 0 013.5-3.5h4A3.5 3.5 0 0123 16v16"/><path d="M25 32V16a3.5 3.5 0 013.5-3.5h4A3.5 3.5 0 0136 16v16"/><path d="M14.5 24h6"/><path d="M27.5 24h6"/></svg></span><span class="lb"><span data-ar="تجهيزات كافيه" data-en="Cafe equipment">تجهيزات كافيه</span></span></a>
+<a href="grinders.html"><span class="cir"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7h18l-3.5 10h-11z"/><rect x="18" y="17" width="12" height="13" rx="2"/><circle cx="24" cy="23.5" r="2.6"/><path d="M21.5 30v3h5v-3"/><path d="M12 33h24v3.5a1.5 1.5 0 01-1.5 1.5h-21A1.5 1.5 0 0112 36.5z"/></svg></span><span class="lb"><span data-ar="مطاحن القهوة" data-en="Coffee grinders">مطاحن القهوة</span></span></a>
+<a href="machines.html"><span class="cir"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="14" width="36" height="12" rx="2.5"/><circle cx="14" cy="20" r="2.3"/><circle cx="21" cy="20" r="2.3"/><path d="M33 14V9"/><path d="M13.5 26v4h11v-4"/><path d="M11 30h16"/><rect x="6" y="33" width="36" height="4.5" rx="1.8"/></svg></span><span class="lb"><span data-ar="ماكينات القهوة" data-en="Coffee machines">ماكينات القهوة</span></span></a>
+<a href="parts.html"><span class="cir"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="8.5"/><circle cx="24" cy="24" r="3.4"/><path d="M24 9.5v4.5M24 34v4.5M9.5 24H14M34 24h4.5M13.8 13.8l3.2 3.2M31 31l3.2 3.2M34.2 13.8L31 17M17 31l-3.2 3.2"/></svg></span><span class="lb"><span data-ar="قطع التبديل" data-en="Spare parts">قطع التبديل</span></span></a>
+</div></section>
+</div></body></html>
