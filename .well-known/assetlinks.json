@@ -1,1 +1,8 @@
-[]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.coffeezonesyria.twa",
+        "sha256_cert_fingerprints": ["97:2A:B2:4C:27:2C:D4:F4:71:7F:BD:41:6C:C5:4A:38:66:96:5B:E5:13:CF:6A:DF:24:05:FD:6E:7E:F2:6B:F5"]
+      }
+    }]
