@@ -1,7 +1,7 @@
 /* Coffee Zone service worker.
    Goal: the site still opens when the network is down, but a fresh deploy is never hidden behind a stale cache.
    Pages are network-first and bypass the browser HTTP cache; the cache is only the offline fallback. */
-var VERSION = 'cz-v2';
+var VERSION = 'cz-v3';
 var CACHE = VERSION;
 
 var PRECACHE = [
@@ -11,6 +11,10 @@ var PRECACHE = [
   'grinders.html',
   'parts.html',
   'cafe.html',
+  'v60.html',
+  'capsules.html',
+  'beans.html',
+  'accessories.html',
   'manifest.webmanifest',
   'logo.png',
   'icon-192.png',
@@ -75,14 +79,12 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  // Images and the rest: cache-first, refreshed in the background.
+  // Images and the rest: network-first (revalidated, so an unchanged file costs a 304),
+  // with the cache only as the offline fallback. A changed image shows on the first load of a visit.
   e.respondWith(
-    caches.match(req).then(function (hit) {
-      var net = fetch(req).then(function (res) {
-        put(req, res);
-        return res;
-      }).catch(function () { return hit; });
-      return hit || net;
-    })
+    fetch(req, { cache: 'no-cache' }).then(function (res) {
+      put(req, res);
+      return res;
+    }).catch(function () { return caches.match(req); })
   );
 });
