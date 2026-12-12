@@ -400,8 +400,8 @@ try{window.__cz={M:M,fill:fill}}catch(e){}
     if(localStorage.getItem('czPwaHide')==='1') return;
     if(/iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
     var deferred=null;
-    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
     function sizeBar(){
+      if(!bar.classList.contains('on')) return;
       document.documentElement.classList.add('pwa-on');
       document.documentElement.style.setProperty('--pwatop', bar.offsetHeight+'px');
     }
@@ -410,13 +410,15 @@ try{window.__cz={M:M,fill:fill}}catch(e){}
       document.documentElement.classList.remove('pwa-on');
       document.documentElement.style.setProperty('--pwatop','0px');
     }
-    bar.classList.add('on'); sizeBar();
+    window.addEventListener('beforeinstallprompt',function(e){
+      e.preventDefault(); deferred=e;
+      bar.classList.add('on'); sizeBar();
+    });
     document.getElementById('pwaX').addEventListener('click',function(){ hideBar(); localStorage.setItem('czPwaHide','1'); });
     document.getElementById('pwaGo').addEventListener('click',function(){
-      if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){deferred=null;}); return; }
-      var a=document.createElement('a');
-      a.href='coffeezone.apk'; a.download='CoffeeZone.apk';
-      document.body.appendChild(a); a.click(); a.remove();
+      if(!deferred){ hideBar(); return; }
+      deferred.prompt();
+      deferred.userChoice.then(function(){ deferred=null; hideBar(); });
     });
     window.addEventListener('appinstalled',function(){ hideBar(); localStorage.setItem('czPwaHide','1'); });
     window.addEventListener('resize',sizeBar);
