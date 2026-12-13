@@ -416,7 +416,7 @@ window.czCloseTopPanel=function(){var id=stack.pop();var b=id&&document.getEleme
     var APK='download/coffeezone.apk';
     var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
     if(standalone) return;
-    if(localStorage.getItem('czPwaHide')==='1') return;
+    var hid=parseInt(localStorage.getItem('czPwaHide')||'0',10)||0;if(hid&&(Date.now()-hid)<30*24*60*60*1000) return;
     var ua=navigator.userAgent||'';
     if(!/Android/i.test(ua)) return; /* the APK only makes sense on an Android phone */
     function sizeBar(){
@@ -430,13 +430,13 @@ window.czCloseTopPanel=function(){var id=stack.pop();var b=id&&document.getEleme
       document.documentElement.style.setProperty('--pwatop','0px');
     }
     bar.classList.add('on'); sizeBar();
-    document.getElementById('pwaX').addEventListener('click',function(){ hideBar(); localStorage.setItem('czPwaHide','1'); });
+    document.getElementById('pwaX').addEventListener('click',function(){ hideBar(); });
     document.getElementById('pwaGo').addEventListener('click',function(){
       var a=document.createElement('a');
       a.href=APK; a.download='CoffeeZone.apk'; a.rel='noopener';
       document.body.appendChild(a); a.click(); a.remove();
     });
-    window.addEventListener('appinstalled',function(){ hideBar(); localStorage.setItem('czPwaHide','1'); });
+    window.addEventListener('appinstalled',function(){ hideBar(); localStorage.setItem('czPwaHide',String(Date.now())); });
     window.addEventListener('resize',sizeBar);
     if('serviceWorker' in navigator && location.protocol==='https:'){
       window.addEventListener('load',function(){ navigator.serviceWorker.register('service-worker.js',{updateViaCache:'none'}).catch(function(){}); });
