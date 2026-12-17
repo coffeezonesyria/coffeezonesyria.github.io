@@ -1,7 +1,7 @@
 /* Coffee Zone service worker.
    Goal: the site still opens when the network is down, but a fresh deploy is never hidden behind a stale cache.
    Pages are network-first and bypass the browser HTTP cache; the cache is only the offline fallback. */
-var VERSION = 'cz-v11';
+var VERSION = 'cz-v12';
 var CACHE = VERSION;
 
 var PRECACHE = [
