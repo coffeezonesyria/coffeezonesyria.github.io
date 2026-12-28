@@ -20,7 +20,8 @@
   };
 
   const start = () => {
-    addImage("cz-christmas-garland", "cz-garland.webp", "زينة صنوبر وكرات عيد الميلاد");
+    const gfile = (window.innerWidth < 700) ? "cz-garland-m.webp" : "cz-garland.webp";
+    addImage("cz-christmas-garland", gfile, "زينة صنوبر وكرات عيد الميلاد");
 
     const g = document.getElementById("cz-christmas-garland");
     if (g) {
@@ -48,7 +49,7 @@
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const flakeImg = new Image();
-    flakeImg.src = new URL("cz-flake.webp", addonBase).href;
+    flakeImg.src = new URL("cz-snowflake.webp", addonBase).href;
     let w = 0, h = 0, flakes = [];
     const reduced = window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
