@@ -1,0 +1,38 @@
+/* Coffee Zone — زينة عيد الميلاد (نسخة الموقع) */
+:root { --cz-snow-opacity: .72; }
+
+#cz-christmas-garland,
+#cz-christmas-snow {
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
+/* الإكليل فوق الهيدر تماماً، والصفحة تنزاح لتحت بمقدار ارتفاعه */
+#cz-christmas-garland {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: auto;
+  max-height: none;
+  object-fit: fill;
+  z-index: 9999;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,.22));
+}
+
+body.cz-deco-on { padding-top: var(--cz-garland-h, 0px) !important; }
+body.cz-deco-on .hd { top: var(--cz-garland-h, 0px) !important; }
+
+#cz-christmas-snow {
+  position: fixed;
+  inset: 0;
+  width: 100%; height: 100%;
+  z-index: 9996;
+  opacity: var(--cz-snow-opacity);
+}
+
+@media (max-width: 600px) {
+  :root { --cz-snow-opacity: .58; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cz-christmas-snow { display: none !important; }
+}
