@@ -29,6 +29,16 @@ body.cz-deco-on .hd { top: var(--cz-garland-h, 0px) !important; }
   opacity: var(--cz-snow-opacity);
 }
 
+/* الديسكتوب: سقف ارتفاع للإكليل حتى ما ياكل الصفحة، مع تعبئة العرض */
+@media (min-width: 700px) {
+  #cz-christmas-garland {
+    height: clamp(150px, 13vw, 200px);
+    max-height: 200px;
+    object-fit: cover;
+    object-position: center bottom;
+  }
+}
+
 @media (max-width: 600px) {
   :root { --cz-snow-opacity: .58; }
 }
