@@ -109,3 +109,30 @@
     start();
   }
 })();
+
+/* cz: قسم واحد مفتوح بس — ما ينفتح قسم مع قسم */
+(function () {
+  "use strict";
+  function closeOthers(open) {
+    var all = document.querySelectorAll(".secbody.open");
+    for (var i = 0; i < all.length; i++) {
+      var b = all[i];
+      if (b === open) continue;
+      b.classList.remove("open");
+      var c = document.querySelector('.seccov[data-t="' + b.id + '"]');
+      if (c) c.classList.remove("open");
+    }
+  }
+  var mo = new MutationObserver(function (ms) {
+    for (var i = 0; i < ms.length; i++) {
+      var t = ms[i].target;
+      if (t && t.classList && t.classList.contains("secbody") && t.classList.contains("open")) closeOthers(t);
+    }
+  });
+  function bind() {
+    var bs = document.querySelectorAll(".secbody");
+    for (var i = 0; i < bs.length; i++) mo.observe(bs[i], { attributes: true, attributeFilter: ["class"] });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+})();
