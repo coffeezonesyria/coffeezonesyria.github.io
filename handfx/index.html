@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0b12">
+<title>مؤثر تتبّع اليد</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #0b0b12; overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+  video { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+    display: flex; gap: 10px; align-items: center; justify-content: center;
+    background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0)); }
+  button { appearance: none; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.10);
+    color: #fff; font-size: 15px; font-weight: 600; padding: 12px 18px; border-radius: 999px;
+    backdrop-filter: blur(8px); }
+  button:active { transform: scale(.97); }
+  button.rec { background: #e8384f; border-color: #e8384f; }
+  button.rec.on { background: #ff2d55; box-shadow: 0 0 0 3px rgba(255,45,85,.35); }
+  .top { position: fixed; top: 0; left: 0; right: 0; padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    display: flex; gap: 8px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: #dfe3ee; background: linear-gradient(to bottom, rgba(0,0,0,.65), rgba(0,0,0,0)); }
+  .pill { background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18);
+    padding: 6px 12px; border-radius: 999px; }
+  #msg { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px;
+    text-align: center; color: #e9ecf5; font-size: 15px; line-height: 1.7; background: rgba(8,8,14,.92); }
+  #msg.hide { display: none; }
+  #msg b { display: block; font-size: 18px; margin-bottom: 8px; }
+  .spinner { width: 26px; height: 26px; border: 3px solid rgba(255,255,255,.25);
+    border-top-color: #fff; border-radius: 50%; animation: sp 1s linear infinite; margin: 0 auto 14px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  #file { display: none; }
+  .small { font-size: 12px; opacity: .65; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="out" width="720" height="1280"></canvas></div>
+<video id="cam" playsinline muted autoplay></video>
+
+<div class="top">
+  <span class="pill" id="status">جاري التحميل…</span>
+  <span class="pill" id="fps">—</span>
+</div>
+
+<div class="bar">
+  <button id="flip">تبديل الكاميرا</button>
+  <button id="recBtn" class="rec">● تسجيل</button>
+  <button id="pick">فيديو من الجهاز</button>
+</div>
+
+<div id="msg"><div><div class="spinner"></div><b>جاري تحميل نموذج تتبّع اليد…</b>أول مرة بياخد شوي وقت حسب سرعة النت.</div></div>
+<input id="file" type="file" accept="video/*">
+
+<script type="module">
+import { FilesetResolver, HandLandmarker } from './vendor/vision_bundle.mjs';
+
+const canvas = document.getElementById('out');
+const ctx = canvas.getContext('2d');
+const video = document.getElementById('cam');
+const msg = document.getElementById('msg');
+const statusEl = document.getElementById('status');
+const fpsEl = document.getElementById('fps');
+const recBtn = document.getElementById('recBtn');
+const flipBtn = document.getElementById('flip');
+const pickBtn = document.getElementById('pick');
+const fileInput = document.getElementById('file');
+
+const W = canvas.width, H = canvas.height;
+const TIP = [4, 8, 12, 16, 20];
+const CHAINS = [
+  { name: 'thumb',  conns: [[0,1],[1,2],[2,3],[3,4]],        color: [255, 64, 96] },
+  { name: 'index',  conns: [[0,5],[5,6],[6,7],[7,8]],        color: [80, 255, 140] },
+  { name: 'middle', conns: [[0,9],[9,10],[10,11],[11,12]],   color: [80, 200, 255] },
+  { name: 'ring',   conns: [[0,13],[13,14],[14,15],[15,16]], color: [255, 220, 70] },
+  { name: 'pinky',  conns: [[0,17],[17,18],[18,19],[19,20]], color: [200, 110, 255] },
+  { name: 'palm',   conns: [[5,9],[9,13],[13,17]],           color: [0, 240, 255] },
+];
+const TIP_COLOR = { 4: [255,64,96], 8: [80,255,140], 12: [80,200,255], 16: [255,220,70], 20: [200,110,255] };
+const TRAIL_LEN = 16;
+const SMOOTH = 0.55;
+
+let landmarker = null;
+let facing = 'user';
+let stream = null;
+let mirrored = true;
+let videoSource = false;      // playing a picked file instead of the camera
+let lastVideoTime = -1;
+let hands = [];               // tracked hands: {pts:[[x,y]...], lost, trails:{tip:[...]}}
+let fpsAvg = 0, fpsT = 0, fpsN = 0;
+let recorder = null, chunks = [], recording = false;
+
+function setStatus(t) { statusEl.textContent = t; }
+function showMsg(html) { msg.innerHTML = '<div>' + html + '</div>'; msg.classList.remove('hide'); }
+function hideMsg() { msg.classList.add('hide'); }
+
+async function initModel() {
+  const fileset = await FilesetResolver.forVisionTasks('./vendor/wasm');
+  const opts = (delegate) => ({
+    baseOptions: { modelAssetPath: './models/hand_landmarker.task', delegate },
+    runningMode: 'VIDEO',
+    numHands: 2,
+    minHandDetectionConfidence: 0.4,
+    minHandPresenceConfidence: 0.4,
+    minTrackingConfidence: 0.4,
+  });
+  try {
+    landmarker = await HandLandmarker.createFromOptions(fileset, opts('GPU'));
+  } catch (e) {
+    console.warn('GPU delegate failed, falling back to CPU', e);
+    landmarker = await HandLandmarker.createFromOptions(fileset, opts('CPU'));
+  }
+  setStatus('النموذج جاهز');
+}
+
+async function startCamera() {
+  stopStream();
+  videoSource = false;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+    });
+    video.srcObject = stream;
+    video.loop = false;
+    await video.play();
+    mirrored = (facing === 'user');
+    hideMsg();
+    setStatus(facing === 'user' ? 'كاميرا أمامية' : 'كاميرا خلفية');
+  } catch (e) {
+    setStatus('ما فتحت الكاميرا');
+    showMsg('<b>ما قدرت أفتح الكاميرا</b>' +
+      'لازم تفتح الصفحة من كروم على الجوال وتسمح بالوصول للكاميرا.<br>' +
+      'إذا الكاميرا مسموحة وما فتحت، جرّب زر «فيديو من الجهاز» تختار مقطع من جوالك.<br>' +
+      '<span class="small">' + (e && e.name ? e.name : '') + '</span>');
+  }
+}
+
+function stopStream() {
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+}
+
+function stopVideo() {
+  if (videoSource) { video.pause(); video.removeAttribute('src'); video.load(); videoSource = false; }
+}
+
+function videoFit() {
+  const vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+  const s = Math.max(W / vw, H / vh);
+  const dw = vw * s, dh = vh * s;
+  return { dx: (W - dw) / 2, dy: (H - dh) / 2, dw, dh };
+}
+
+function mapPoint(p, fit) {
+  let x = p.x;
+  if (mirrored) x = 1 - x;
+  return [fit.dx + x * fit.dw, fit.dy + p.y * fit.dh];
+}
+
+function updateTracks(detections) {
+  const used = new Set();
+  detections.forEach(det => {
+    let best = null, bestD = 1e9;
+    hands.forEach((h, i) => {
+      if (used.has(i) || !h.pts) return;
+      const d = Math.hypot(h.pts[0][0] - det[0][0], h.pts[0][1] - det[0][1]);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    if (best !== null && bestD < 0.25) {
+      const h = hands[best];
+      h.pts = h.pts.map((p, i) => [p[0] + (det[i][0] - p[0]) * SMOOTH, p[1] + (det[i][1] - p[1]) * SMOOTH]);
+      h.lost = 0;
+      used.add(best);
+    } else {
+      const trails = {};
+      TIP.forEach(t => { trails[t] = []; });
+      hands.push({ pts: det.map(p => [p[0], p[1]]), lost: 0, trails });
+      used.add(hands.length - 1);
+    }
+  });
+  hands = hands.filter((h, i) => {
+    if (!used.has(i)) h.lost++;
+    return h.lost <= 6;
+  });
+}
+
+function strokePath(pts, color, width, alpha) {
+  if (pts.length < 2) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgb(' + color[0] + ',' + color[1] + ',' + color[2] + ')';
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawHand(hand, fit) {
+  const pts = hand.pts.map(p => mapPoint({ x: p[0], y: p[1] }, fit));
+  const fade = hand.lost === 0 ? 1 : Math.max(0.3, 1 - hand.lost / 7);
+  const lw = 6 * (0.6 + 0.4 * fade);
+
+  // trails first (behind the skeleton)
+  TIP.forEach(t => {
+    const arr = hand.trails[t];
+    arr.push(pts[t]);
+    if (arr.length > TRAIL_LEN) arr.shift();
+    let len = 0;
+    for (let i = 1; i < arr.length; i++) len += Math.hypot(arr[i][0]-arr[i-1][0], arr[i][1]-arr[i-1][1]);
+    if (len < 12) return;
+    const col = TIP_COLOR[t];
+    for (let i = 1; i < arr.length; i++) {
+      const f = 0.28 + 0.72 * Math.pow(i / arr.length, 1.5);
+      strokePath([arr[i-1], arr[i]], col, 1 + 4 * (i / arr.length), f * 0.95);
+    }
+  });
+
+  // glow pass
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.shadowBlur = 14;
+  CHAINS.forEach(ch => {
+    ctx.shadowColor = 'rgb(' + ch.color.join(',') + ')';
+    ctx.strokeStyle = 'rgba(' + ch.color.join(',') + ',' + (0.55 * fade) + ')';
+    ctx.lineWidth = lw + 3;
+    ctx.beginPath();
+    ch.conns.forEach(([a, b]) => { ctx.moveTo(pts[a][0], pts[a][1]); ctx.lineTo(pts[b][0], pts[b][1]); });
+    ctx.stroke();
+  });
+  ctx.restore();
+
+  // crisp pass: dark outline, colour, white-hot core
+  CHAINS.forEach(ch => {
+    ch.conns.forEach(([a, b]) => {
+      const p1 = pts[a], p2 = pts[b];
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(20,20,20,' + (0.85 * fade) + ')';
+      ctx.lineWidth = lw + 4;
+      ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+      ctx.strokeStyle = 'rgba(' + ch.color.join(',') + ',' + fade + ')';
+      ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+      const core = ch.color.map(c => Math.round(c + (255 - c) * 0.55));
+      ctx.strokeStyle = 'rgba(' + core.join(',') + ',' + (0.9 * fade) + ')';
+      ctx.lineWidth = Math.max(1, lw - 3);
+      ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+    });
+  });
+
+  // joints
+  pts.forEach((p, i) => {
+    if (TIP.includes(i)) {
+      ctx.fillStyle = 'rgba(20,20,20,' + (0.85 * fade) + ')';
+      ctx.beginPath(); ctx.arc(p[0], p[1], 8, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,' + fade + ')';
+      ctx.beginPath(); ctx.arc(p[0], p[1], 5.5, 0, 6.2832); ctx.fill();
+    } else if ([0, 5, 9, 13, 17].includes(i)) {
+      ctx.fillStyle = 'rgba(245,245,245,' + (0.9 * fade) + ')';
+      ctx.beginPath(); ctx.arc(p[0], p[1], 3.5, 0, 6.2832); ctx.fill();
+    }
+  });
+}
+
+function renderFrame() {
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+
+  const fit = videoFit();
+  ctx.save();
+  if (mirrored) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(video, fit.dx, fit.dy, fit.dw, fit.dh);
+  ctx.restore();
+
+  if (landmarker && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+    lastVideoTime = video.currentTime;
+    let res = null;
+    try {
+      res = landmarker.detectForVideo(video, performance.now());
+    } catch (e) { /* ignore transient detect errors */ }
+    if (res && res.landmarks && res.landmarks.length) {
+      updateTracks(res.landmarks.map(lm => lm.map(p => [p.x, p.y])));
+    } else {
+      hands.forEach(h => h.lost++);
+      hands = hands.filter(h => h.lost <= 6);
+    }
+  }
+
+  hands.forEach(h => drawHand(h, fit));
+  ctx.restore();
+
+  // fps meter
+  const now = performance.now();
+  if (!fpsT) fpsT = now;
+  fpsN++;
+  if (now - fpsT > 700) {
+    fpsAvg = Math.round(fpsN * 1000 / (now - fpsT));
+    fpsEl.textContent = fpsAvg + ' إطار/ث · ' + hands.length + ' يد';
+    fpsT = now; fpsN = 0;
+  }
+}
+
+function loop() {
+  if (video.readyState >= 2 && (stream || videoSource)) renderFrame();
+  requestAnimationFrame(loop);
+}
+
+// ---- recording -------------------------------------------------------------
+function pickMime() {
+  const list = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  for (const m of list) { if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; }
+  return '';
+}
+
+function startRecording() {
+  const mime = pickMime();
+  const streamOut = canvas.captureStream(30);
+  recorder = new MediaRecorder(streamOut, mime ? { mimeType: mime, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 });
+  chunks = [];
+  recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  recorder.onstop = () => {
+    const type = (mime || 'video/webm').split(';')[0];
+    const blob = new Blob(chunks, { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'handfx-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + (type.includes('mp4') ? '.mp4' : '.webm');
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setStatus('انحفظ الفيديو');
+  };
+  recorder.start();
+  recording = true;
+  recBtn.classList.add('on');
+  recBtn.textContent = '■ وقّف';
+}
+
+function stopRecording() {
+  if (recorder && recording) recorder.stop();
+  recording = false;
+  recBtn.classList.remove('on');
+  recBtn.textContent = '● تسجيل';
+}
+
+// ---- UI --------------------------------------------------------------------
+recBtn.addEventListener('click', () => { recording ? stopRecording() : startRecording(); });
+flipBtn.addEventListener('click', () => {
+  facing = facing === 'user' ? 'environment' : 'user';
+  stopVideo();
+  startCamera();
+});
+pickBtn.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', async () => {
+  const f = fileInput.files && fileInput.files[0];
+  if (!f) return;
+  stopStream();
+  videoSource = true;
+  mirrored = false;
+  video.loop = true;
+  video.srcObject = null;
+  video.src = URL.createObjectURL(f);
+  await video.play();
+  hideMsg();
+  setStatus('فيديو من الجهاز');
+});
+
+(async () => {
+  try {
+    await initModel();
+  } catch (e) {
+    showMsg('<b>ما تحمّل النموذج</b>' + 'تأكد إنك متصل بالنت وجرّب تحدّث الصفحة.' +
+      '<div class="small">' + (e && e.message ? e.message : e) + '</div>');
+    return;
+  }
+  await startCamera();
+  loop();
+})();
+</script>
+</body>
+</html>
